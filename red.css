@@ -1,0 +1,43 @@
+/* 红色版主题：只在 html[data-theme="red"] 时生效 */
+html[data-theme="red"] {
+  --bg: #8e1414;
+  --card: #fff9f7;
+  --ink: #1f1211;
+  --muted: #7e6864;
+  --line: #eccfcb;
+  --accent: #da231a;
+  --accent-dark: #a61a12;
+  --shadow: 0 1px 2px rgba(30, 10, 10, .06), 0 8px 24px rgba(30, 10, 10, .12);
+}
+html[data-theme="red"] body { background: #6f0d0d; }
+html[data-theme="red"] button:focus-visible,
+html[data-theme="red"] input:focus-visible,
+html[data-theme="red"] textarea:focus-visible { outline-color: #ffb703; }
+html[data-theme="red"] .app {
+  background: radial-gradient(130% 90% at 50% 0%, #b2221f 0%, #8d1313 45%, #6f0d0d 100%);
+}
+html[data-theme="red"] .brand-mark {
+  background: #fff;
+  color: var(--accent);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .25);
+}
+html[data-theme="red"] .brand-text strong { color: #fff; }
+html[data-theme="red"] .brand-text span { color: rgba(255, 255, 255, .74); }
+html[data-theme="red"] .icon-btn { background: rgba(255, 255, 255, .14); color: #fff; }
+html[data-theme="red"] .icon-btn:active { background: rgba(255, 255, 255, .26); }
+html[data-theme="red"] .version-btn { background: rgba(255, 255, 255, .14); color: #fff; }
+html[data-theme="red"] .version-btn:active { background: rgba(255, 255, 255, .26); }
+html[data-theme="red"] .hint { color: rgba(255, 255, 255, .78); }
+html[data-theme="red"] .link-btn { color: #fff; }
+html[data-theme="red"] .voice-log-head { color: rgba(255, 255, 255, .78); }
+html[data-theme="red"] .photo-status { color: #fff; }
+html[data-theme="red"] .progress { background: rgba(255, 255, 255, .25); }
+html[data-theme="red"] .progress i { background: #fff; }
+html[data-theme="red"] .tabbar {
+  background: rgba(55, 7, 7, .94);
+  border-top-color: rgba(255, 255, 255, .12);
+}
+html[data-theme="red"] .tab { color: rgba(255, 255, 255, .55); }
+html[data-theme="red"] .tab.active { color: #fff; }
+html[data-theme="red"] .sheet { background: #fff5f3; }
+html[data-theme="red"] .sheet-grab { background: #e4c5c1; }

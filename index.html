@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>旅行翻译</title>
+<meta name="description" content="中日互译：文字、语音对话、拍照识字；支持标准版、红色版和粉色版切换。">
+<meta name="theme-color" content="#f6f2ec">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="旅行翻译">
+<link rel="stylesheet" href="./styles.css">
+<link rel="stylesheet" href="./red.css">
+<link rel="stylesheet" href="./pink.css">
+</head>
+<body>
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">あ</span>
+      <div class="brand-text">
+        <strong>旅行翻译</strong>
+        <span>中文 ⇄ 日本語</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="version-btn" id="btnVersion" type="button" aria-haspopup="dialog" aria-expanded="false">
+        <span id="versionLabel">标准版</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <button class="icon-btn" id="btnSettings" type="button" aria-label="设置">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.65 8.86a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01A1.7 1.7 0 0 0 10.05 3V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1.01z"/>
+      </svg>
+    </button>
+    </div>
+  </header>
+
+  <div class="install-tip" id="installTip" hidden>
+    <span>点底部「分享」→「添加到主屏幕」，以后像 App 一样打开。</span>
+    <button class="tip-close" id="installTipClose" type="button" aria-label="关闭提示">✕</button>
+  </div>
+  <div class="offline-bar" id="offlineBar" hidden>当前离线：界面可用，翻译需要联网</div>
+  <button class="key-warning" id="keyWarning" type="button" hidden>需要 DeepSeek API Key — 点这里填写</button>
+
+  <main id="main">
+    <!-- ============ 文字 ============ -->
+    <section class="view" id="view-text" role="tabpanel" aria-labelledby="tabText">
+      <div class="seg" id="textDir" role="group" aria-label="翻译方向">
+        <button type="button" data-from="zh" class="active">中 → 日</button>
+        <button type="button" data-from="ja">日 → 中</button>
+      </div>
+
+      <div class="card">
+        <textarea id="textInput" rows="4" maxlength="2000" placeholder="输入中文，例如：请问去涩谷站怎么走？" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea>
+        <div class="card-foot">
+          <span class="char-count" id="textCount">0 / 2000</span>
+          <div class="foot-actions">
+            <button class="btn ghost" id="textClear" type="button">清空</button>
+            <button class="btn primary" id="textGo" type="button">翻译</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card result">
+        <div class="result-head">
+          <span class="result-label" id="textResultLabel">日语译文</span>
+          <span class="engine-tag" id="textEngine"></span>
+        </div>
+        <p class="output" id="textOutput" data-empty="true">译文会显示在这里</p>
+        <div class="result-actions">
+          <button class="btn ghost small" id="textSpeak" type="button">朗读</button>
+          <button class="btn ghost small" id="textCopy" type="button">复制</button>
+          <button class="btn ghost small" id="textZoom" type="button">放大展示</button>
+        </div>
+      </div>
+
+      <p class="hint">输入停顿片刻会自动翻译，也可以点「翻译」。日本店员看不懂时，用「放大展示」把屏幕递给他。</p>
+    </section>
+
+    <!-- ============ 语音对话 ============ -->
+    <section class="view" id="view-voice" role="tabpanel" aria-labelledby="tabVoice" hidden>
+      <div class="voice-grid">
+        <button class="mic-btn zh" id="micZh" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="2.5" width="6" height="11" rx="3"/>
+            <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/>
+            <path d="M12 18v3.5"/>
+          </svg>
+          <strong>说中文</strong>
+          <span>翻译成日语</span>
+        </button>
+        <button class="mic-btn ja" id="micJa" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="2.5" width="6" height="11" rx="3"/>
+            <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/>
+            <path d="M12 18v3.5"/>
+          </svg>
+          <strong>说日语</strong>
+          <span>翻译成中文</span>
+        </button>
+      </div>
+
+      <div class="voice-status" id="voiceStatus" hidden>
+        <span class="pulse" aria-hidden="true"></span>
+        <span id="voiceStatusText">正在聆听…</span>
+      </div>
+
+      <p class="hint">按一下开始说话，说完自动翻译并朗读。iPhone 需要打开 Siri 并允许麦克风；听不清时用下面的键盘输入。</p>
+
+      <div class="type-fallback" id="voiceTypeWrap" hidden>
+        <div class="seg" id="voiceTypingDir" role="group" aria-label="输入语言">
+          <button type="button" data-from="zh" class="active">中 → 日</button>
+          <button type="button" data-from="ja">日 → 中</button>
+        </div>
+        <div class="card">
+          <textarea id="voiceTypeInput" rows="2" maxlength="500" placeholder="输入要翻译的话…" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea>
+          <div class="card-foot">
+            <span></span>
+            <div class="foot-actions">
+              <button class="btn primary" id="voiceTypeGo" type="button">翻译</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button class="link-btn" id="voiceTypeToggle" type="button">改用键盘输入</button>
+
+      <div class="voice-log-head" id="voiceLogHead" hidden>
+        <span>对话记录</span>
+        <button class="link-btn" id="voiceClear" type="button">清空</button>
+      </div>
+      <div class="voice-log" id="voiceLog" aria-live="polite"></div>
+    </section>
+
+    <!-- ============ 拍照 ============ -->
+    <section class="view" id="view-photo" role="tabpanel" aria-labelledby="tabPhoto" hidden>
+      <div class="photo-actions">
+        <button class="photo-btn" id="btnCamera" type="button">
+          <span class="photo-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/>
+              <circle cx="12" cy="13.5" r="3.5"/>
+            </svg>
+          </span>
+          <strong>拍照识别</strong>
+          <span>菜单、路牌、标签</span>
+        </button>
+        <button class="photo-btn" id="btnLibrary" type="button">
+          <span class="photo-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="2"/>
+              <circle cx="8.5" cy="9.5" r="1.5"/>
+              <path d="M21 16l-5-5-4 4-2-2-6 6"/>
+            </svg>
+          </span>
+          <strong>从相册选择</strong>
+          <span>已有照片</span>
+        </button>
+      </div>
+
+      <p class="hint">照片按日语识别、翻译成中文。正对文字、光线充足效果最好；识别出的文字可以修改后再翻译。</p>
+
+      <div class="photo-preview" id="photoPreviewWrap" hidden>
+        <img id="photoPreview" alt="待识别的照片">
+      </div>
+
+      <div class="photo-status" id="photoStatus" hidden>
+        <div class="progress"><i id="photoBar"></i></div>
+        <span id="photoStatusText">准备识别…</span>
+      </div>
+
+      <div class="card" id="ocrCard" hidden>
+        <label class="field-label" for="ocrText">识别到的文字（可修改）</label>
+        <textarea id="ocrText" rows="4" maxlength="3000" spellcheck="false"></textarea>
+        <div class="card-foot">
+          <span></span>
+          <div class="foot-actions">
+            <button class="btn primary" id="ocrGo" type="button">翻译</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card result" id="photoResult" hidden>
+        <div class="result-head">
+          <span class="result-label">中文译文</span>
+          <span class="engine-tag" id="photoEngine"></span>
+        </div>
+        <p class="output" id="photoOutput" data-empty="true"></p>
+        <div class="result-actions">
+          <button class="btn ghost small" id="photoSpeak" type="button">朗读</button>
+          <button class="btn ghost small" id="photoCopy" type="button">复制</button>
+          <button class="btn ghost small" id="photoZoom" type="button">放大展示</button>
+        </div>
+      </div>
+
+      <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
+      <input type="file" id="libraryInput" accept="image/*" hidden>
+    </section>
+  </main>
+
+  <nav class="tabbar" role="tablist" aria-label="功能">
+    <button class="tab active" id="tabText" type="button" data-view="text" role="tab" aria-selected="true" aria-controls="view-text">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <path d="M4 6h16M4 12h10M4 18h7"/>
+      </svg>
+      <span>文字</span>
+    </button>
+    <button class="tab" id="tabVoice" type="button" data-view="voice" role="tab" aria-selected="false" aria-controls="view-voice">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="9" y="2.5" width="6" height="11" rx="3"/>
+        <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/>
+        <path d="M12 18v3.5"/>
+      </svg>
+      <span>对话</span>
+    </button>
+    <button class="tab" id="tabPhoto" type="button" data-view="photo" role="tab" aria-selected="false" aria-controls="view-photo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/>
+        <circle cx="12" cy="13.5" r="3.5"/>
+      </svg>
+      <span>拍照</span>
+    </button>
+  </nav>
+</div>
+
+<!-- 设置面板 -->
+<div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+<div class="sheet" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
+  <div class="sheet-grab" aria-hidden="true"></div>
+  <h2 id="settingsTitle">设置</h2>
+
+  <div class="field" id="engineField">
+    <span class="field-label">翻译引擎</span>
+    <div class="radio-group">
+      <label class="radio">
+        <input type="radio" name="engine" value="free">
+        <span><strong>免费引擎</strong><small>Google，失败时自动切换到 MyMemory。无需配置。</small></span>
+      </label>
+      <label class="radio">
+        <input type="radio" name="engine" value="ai">
+        <span><strong>DeepSeek AI</strong><small>更擅长长句和菜单，需要填写 API Key；失败时自动回退免费引擎。</small></span>
+      </label>
+    </div>
+  </div>
+
+  <div class="field" id="forcedEngineField" hidden>
+    <span class="field-label">翻译引擎与语气</span>
+    <div class="model-box">
+      <strong id="forcedEngineTitle">DeepSeek V4 Pro · 混混火力全开</strong>
+      <small id="forcedEngineDesc">所有译文都会按混混口气改写：粗鲁、阴阳怪气、顺势延伸一句，但仍然是在翻原句，不会替你回话。需要 API Key。</small>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="field-label" for="deepseekKey">DeepSeek API Key</label>
+    <input class="text-input" id="deepseekKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-…">
+    <p class="field-help">只保存在本机浏览器，请求会直接发到 api.deepseek.com。用 DeepSeek 或红色版时必须填写 Key。</p>
+  </div>
+
+  <label class="switch-row" for="autoRead">
+    <span><strong>自动朗读</strong><small>语音对话翻译完成后，自动读出译文</small></span>
+    <input type="checkbox" class="switch" id="autoRead">
+  </label>
+
+  <div class="field">
+    <span class="field-label">朗读引擎</span>
+    <div class="radio-group">
+      <label class="radio">
+        <input type="radio" name="ttsEngine" value="deepseek">
+        <span><strong>DeepSeek 语音</strong><small>更自然；需要上方的 API Key，失败时自动改用系统语音。</small></span>
+      </label>
+      <label class="radio">
+        <input type="radio" name="ttsEngine" value="system">
+        <span><strong>iPhone 系统语音</strong><small>离线可用；音质受 Safari 限制。</small></span>
+      </label>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="field-label" for="deepseekVoice">DeepSeek 音色</label>
+    <label class="select-row" for="deepseekVoice">
+      <span>音色</span>
+      <select id="deepseekVoice">
+        <option value="auto">自动（红色版男声 / 其他女声）</option>
+        <option value="stella">女声 stella</option>
+        <option value="tide">男声 tide</option>
+      </select>
+    </label>
+    <p class="field-help">DeepSeek 语音按量计费；自动模式下红色版用 tide 男声，标准版和粉色版用 stella 女声。</p>
+  </div>
+
+  <div class="field">
+    <span class="field-label">系统语音（兜底）</span>
+    <label class="select-row" for="voiceZh"><span>中文</span><select id="voiceZh"></select></label>
+    <label class="select-row" for="voiceJa"><span>日语</span><select id="voiceJa"></select></label>
+    <p class="field-help">Safari 网页只能使用系统内置的基础语音（下载的增强 / 优质语音网站用不了），这里作为兜底。</p>
+  </div>
+
+  <div class="field">
+    <label class="field-label" for="speechRate">朗读语速 <span id="speechRateValue">1×</span></label>
+    <input class="range" id="speechRate" type="range" min="0.6" max="1.4" step="0.05" value="1" aria-label="朗读语速">
+    <div class="preview-row">
+      <button class="btn ghost small" id="previewZh" type="button">试听中文</button>
+      <button class="btn ghost small" id="previewJa" type="button">试听日语</button>
+    </div>
+    <p class="field-help">试听会使用上面当前选中的朗读引擎。</p>
+  </div>
+
+  <button class="btn primary wide" id="settingsDone" type="button">完成</button>
+  <p class="tiny">照片只在本机识别；文字会发送到所选的翻译服务。本应用不保存历史记录，刷新后对话和译文即清空。</p>
+</div>
+
+<!-- 版本选择 -->
+<div class="sheet-backdrop" id="versionBackdrop" hidden></div>
+<div class="sheet" id="versionSheet" role="dialog" aria-modal="true" aria-labelledby="versionTitle" hidden>
+  <div class="sheet-grab" aria-hidden="true"></div>
+  <h2 id="versionTitle">选择版本</h2>
+  <div class="variant-list" id="variantList"></div>
+  <button class="btn ghost wide" id="versionClose" type="button">取消</button>
+  <p class="tiny">标准版 = 正常语气、浅色界面。红色版 = 混混口气、红色界面。粉色版 = 撒娇可爱、粉色界面。红色版和粉色版需要 DeepSeek Key。后续版本会加在这里。</p>
+</div>
+
+<!-- 放大展示 -->
+<div class="zoom" id="zoom" hidden>
+  <button class="zoom-close" id="zoomClose" type="button" aria-label="关闭">✕</button>
+  <p class="zoom-src" id="zoomSrc"></p>
+  <p class="zoom-dst" id="zoomDst"></p>
+  <button class="btn ghost" id="zoomSpeak" type="button">朗读</button>
+</div>
+
+<!-- 水印 -->
+<div class="watermark" aria-hidden="true"><div class="watermark-inner" id="watermarkInner"></div></div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="./app.js" defer></script>
+</body>
+</html>
